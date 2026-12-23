@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="C++ 像素学习地图：语法、STL、解题思维、C Primer Plus 与 C++ Primer Plus 章节、GitHub 学习资源与错题本。">
+  <meta name="theme-color" content="#5b3517">
+  <title>C++ 像素学习地图</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">C++</div>
+      <div>
+        <h1>C++ 像素学习地图</h1>
+        <p class="brand-sub">星露谷风 · 点一个节点，点亮一个技能 · 语法与解题思维双区</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="pixel-btn ghost" id="bookBtn" type="button">C 书摘</button>
+      <button class="pixel-btn" id="cppBookBtn" type="button">C++ 书摘</button>
+      <button class="pixel-btn ghost" id="githubBtn" type="button">GitHub</button>
+      <button class="pixel-btn ghost" id="mistakeBtn" type="button">错题本 <span id="mistakeCount">0</span></button>
+      <button class="pixel-btn" id="randomBtn" type="button">随机下一关</button>
+      <button class="pixel-btn ghost" id="resetBtn" type="button">重置进度</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="hud" aria-label="游戏状态">
+      <div class="hud-card level-card">
+        <span class="hud-label">LEVEL</span>
+        <strong id="level">Lv.1</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">XP</span>
+        <strong id="xp">0</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">探索</span>
+        <strong id="progress">0 / 22</strong>
+      </div>
+      <div class="hud-main">
+        <div class="hud-row">
+          <span class="hud-label">地图完成度</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress"><div id="progressBar" class="progress-fill"></div></div>
+        <div class="quest-line">
+          <span class="pixel-tag">主线</span>
+          <span id="questText">点亮任意 3 个节点</span>
+          <span id="questCount" class="quest-count">0 / 3</span>
+        </div>
+      </div>
+      <div class="badges" id="badges" aria-label="成就"></div>
+    </section>
+
+    <div class="workspace">
+      <section class="map-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">FARM MAP</div>
+            <h2>两块田地，一张地图</h2>
+          </div>
+          <div class="legend">
+            <span><i class="legend-dot syntax"></i>语法</span>
+            <span><i class="legend-dot toolbox"></i>工具箱</span>
+            <span><i class="legend-dot think"></i>思维</span>
+            <span><i class="legend-dot book"></i>C++书摘</span>
+            <span><i class="legend-line"></i>关联</span>
+          </div>
+        </div>
+        <div class="map-toolbar">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" autocomplete="off"
+                   placeholder="搜索：空指针、构造、STL、P01...">
+            <button id="clearSearch" class="clear-search" type="button">清除</button>
+          </div>
+          <div class="filter-chips" id="filterChips" role="group" aria-label="筛选节点">
+            <button class="filter-chip active" type="button" data-filter="all">全部</button>
+            <button class="filter-chip" type="button" data-filter="todo">未掌握</button>
+            <button class="filter-chip" type="button" data-filter="done">已掌握</button>
+            <button class="filter-chip" type="button" data-filter="syntax">语法</button>
+            <button class="filter-chip" type="button" data-filter="toolbox">工具箱</button>
+            <button class="filter-chip" type="button" data-filter="think">思维</button>
+            <button class="filter-chip" type="button" data-filter="book">C++书摘</button>
+            <button class="filter-chip" type="button" data-filter="mistake">有错题</button>
+          </div>
+          <span id="searchCount" class="search-count">显示 22 / 22</span>
+        </div>
+        <div class="map-scroll">
+          <div id="map" class="map" role="application" aria-label="C++ 学习地图"></div>
+        </div>
+        <div class="map-tip">点击节点打开全屏手账 · 点亮的节点会变绿 · 连线会随选择高亮</div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>C++ PIXEL FARM</span>
+      <span>先点亮语法，再挑战思维；代码和题目都在节点里。</span>
+    </footer>
+  </main>
+
+  <div id="detailOverlay" class="detail-overlay" aria-hidden="true">
+    <div class="detail-window" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="detail-topbar">
+        <div class="detail-topbar-title">
+          <span class="farm-mark" aria-hidden="true">✦</span>
+          <span>冒险手账</span>
+          <span id="detailTopSub" class="detail-topbar-sub"></span>
+        </div>
+        <button id="closeDetail" class="close-btn" type="button">返回地图</button>
+      </div>
+      <div id="detail" class="detail"></div>
+    </div>
+  </div>
+
+  <div id="githubOverlay" class="detail-overlay" aria-hidden="true">
+    <div class="detail-window" role="dialog" aria-modal="true" aria-labelledby="githubTitle">
+      <div class="detail-topbar">
+        <div class="detail-topbar-title">
+          <span class="farm-mark" aria-hidden="true">★</span>
+          <span id="githubTitle">GitHub 高星 C++ 项目</span>
+          <span id="githubTopSub" class="detail-topbar-sub"></span>
+        </div>
+        <button id="closeGithub" class="close-btn" type="button">返回地图</button>
+      </div>
+      <div id="githubBody" class="github-body"></div>
+    </div>
+  </div>
+
+  <div id="bookOverlay" class="detail-overlay" aria-hidden="true">
+    <div class="detail-window" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+      <div class="detail-topbar">
+        <div class="detail-topbar-title">
+          <span class="farm-mark" aria-hidden="true">▤</span>
+          <span id="bookTitle">C Primer Plus 书摘</span>
+          <span id="bookTopSub" class="detail-topbar-sub"></span>
+        </div>
+        <button id="closeBook" class="close-btn" type="button">返回地图</button>
+      </div>
+      <div id="bookBody" class="book-body"></div>
+    </div>
+  </div>
+
+  <div id="mistakeOverlay" class="detail-overlay" aria-hidden="true">
+    <div class="detail-window" role="dialog" aria-modal="true" aria-labelledby="mistakeTitle">
+      <div class="detail-topbar">
+        <div class="detail-topbar-title">
+          <span class="farm-mark" aria-hidden="true">✎</span>
+          <span id="mistakeTitle">错题本</span>
+          <span id="mistakeTopSub" class="detail-topbar-sub"></span>
+        </div>
+        <button id="closeMistakes" class="close-btn" type="button">返回地图</button>
+      </div>
+      <div id="mistakeBody" class="mistake-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="practice.js"></script>
+  <script src="syntax_deep.js"></script>
+  <script src="book_data.js"></script>
+  <script src="cppbook_data.js"></script>
+  <script src="github_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
